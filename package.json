@@ -1,0 +1,16 @@
+{
+  "name": "team-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Track what everyone on the team is working on and their progress",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

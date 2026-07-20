@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Team Tracker</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef0f4;
+    --bg-accent: #e4e7ff;
+    --surface: #ffffff;
+    --surface-2: #f4f5f8;
+    --border: #e3e5eb;
+    --border-strong: #d3d6de;
+    --text: #191b23;
+    --text-secondary: #62677a;
+    --text-tertiary: #9498a6;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef0ff;
+    --accent-contrast: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(23, 24, 34, 0.06), 0 1px 1px rgba(23, 24, 34, 0.04);
+    --shadow-md: 0 8px 24px rgba(23, 24, 34, 0.08), 0 2px 6px rgba(23, 24, 34, 0.05);
+    --shadow-lg: 0 16px 40px rgba(23, 24, 34, 0.12), 0 4px 10px rgba(23, 24, 34, 0.06);
+
+    --status-not-started-bg: #eceef2;
+    --status-not-started-fg: #5b6072;
+    --status-in-progress-bg: #fef3e2;
+    --status-in-progress-fg: #b45309;
+    --status-completed-bg: #e3f7ec;
+    --status-completed-fg: #15803d;
+
+    --avatar-1: #6366f1;
+    --avatar-2: #0891b2;
+    --avatar-3: #db2777;
+    --avatar-4: #059669;
+    --avatar-5: #d97706;
+    --avatar-6: #7c3aed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14151a;
+      --bg-accent: #1c1d3a;
+      --surface: #1e2027;
+      --surface-2: #262832;
+      --border: #33353f;
+      --border-strong: #40424e;
+      --text: #edeef2;
+      --text-secondary: #9a9eac;
+      --text-tertiary: #6e7180;
+      --accent: #818cf8;
+      --accent-hover: #a5b0fb;
+      --accent-soft: #262a4d;
+      --accent-contrast: #14151a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+      --status-not-started-bg: #2b2d36;
+      --status-not-started-fg: #a8acba;
+      --status-in-progress-bg: #3a2c14;
+      --status-in-progress-fg: #f0b354;
+      --status-completed-bg: #123723;
+      --status-completed-fg: #4ade80;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(1200px 480px at 12% -10%, var(--bg-accent), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    padding: 32px 32px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+  }
+  header p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 8px 6px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .identity label { font-weight: 600; }
+  .identity select {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .identity .identity-role {
+    font-weight: 500;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4px 32px 56px;
+  }
+
+  form.add-activity {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-md);
+  }
+  form.add-activity select,
+  form.add-activity input[type="text"] {
+    flex: 1 1 180px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.92rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  form.add-activity select:focus,
+  form.add-activity input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  form.add-activity button {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.15s, transform 0.1s;
+  }
+  form.add-activity button:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+  form.add-activity button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .add-activity-hint {
+    flex-basis: 100%;
+    color: var(--text-tertiary);
+    font-size: 0.8rem;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .person-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .avatar {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    box-shadow: var(--shadow-sm);
+  }
+  .person-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .person-role {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .entries {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .entry-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
+  }
+  .entry-card:hover {
+    box-shadow: var(--shadow-sm);
+    border-color: var(--border-strong);
+  }
+  .entry-icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .entry-body {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .entry-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .entry-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 6px 28px 6px 12px;
+    border-radius: 999px;
+    border: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 14px) center, calc(100% - 9px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    opacity: 0.9;
+  }
+  .status-select:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .status-select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background-image: none;
+    padding-right: 12px;
+  }
+  .status-elapsed {
+    font-size: 0.78rem;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .status-not-started { background: var(--status-not-started-bg); color: var(--status-not-started-fg); }
+  .status-in-progress { background: var(--status-in-progress-bg); color: var(--status-in-progress-fg); }
+  .status-completed { background: var(--status-completed-bg); color: var(--status-completed-fg); }
+
+  .empty-state {
+    color: var(--text-tertiary);
+    font-size: 0.9rem;
+    padding: 48px 0;
+    text-align: center;
+  }
+
+  .saved-flash {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--status-completed-fg);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .saved-flash.show { opacity: 1; }
+
+  .error-flash {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #dc2626;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .error-flash.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Team Tracker</h1>
+    <p id="date-label"></p>
+  </div>
+  <div class="identity">
+    <label for="identity_select">You:</label>
+    <select id="identity_select">
+      <option value="">Select who you are...</option>
+    </select>
+    <span class="identity-role" id="identity-role"></span>
+  </div>
+</header>
+<main>
+  <form class="add-activity" id="add-form">
+    <select id="activity_select" required>
+      <option value="" disabled selected>Activity...</option>
+    </select>
+    <input type="text" id="activity_other" placeholder="Describe the activity" style="display:none" />
+    <button type="submit" id="add-button" disabled>Add activity</button>
+    <div class="add-activity-hint" id="add-hint">Select who you are (top right) to add an activity.</div>
+  </form>
+
+  <div id="activity-list"></div>
+</main>
+
+<script>
+const STORAGE_KEY = 'teamTrackerUser';
+let CONFIG = { teamMembers: [], activityOptions: [], statuses: [] };
+let currentUser = localStorage.getItem(STORAGE_KEY) || '';
+
+const AVATAR_COLORS = ['var(--avatar-1)', 'var(--avatar-2)', 'var(--avatar-3)', 'var(--avatar-4)', 'var(--avatar-5)', 'var(--avatar-6)'];
+const ACTIVITY_ICONS = {
+  'Development': '💻',
+  'Code Review': '🔍',
+  'Testing': '🧪',
+  'Bug Fixing': '🐛',
+  'Meeting': '🗓️',
+  'Design': '🎨',
+  'Documentation': '📝',
+  'Deployment': '🚀',
+  'Research': '🔬',
+};
+
+const listEl = document.getElementById('activity-list');
+const form = document.getElementById('add-form');
+const addButton = document.getElementById('add-button');
+const addHint = document.getElementById('add-hint');
+const activitySelect = document.getElementById('activity_select');
+const activityOther = document.getElementById('activity_other');
+const identitySelect = document.getElementById('identity_select');
+const identityRole = document.getElementById('identity-role');
+
+document.getElementById('date-label').textContent = new Date().toLocaleDateString(undefined, {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+});
+
+function currentMember() {
+  return CONFIG.teamMembers.find((m) => m.name === currentUser);
+}
+
+function updateIdentityUI() {
+  identitySelect.value = currentUser;
+  const member = currentMember();
+  identityRole.textContent = member ? `(${member.role})` : '';
+  const hasIdentity = Boolean(member);
+  addButton.disabled = !hasIdentity;
+  addHint.style.display = hasIdentity ? 'none' : '';
+}
+
+async function loadConfig() {
+  const res = await fetch('/api/config');
+  CONFIG = await res.json();
+
+  for (const member of CONFIG.teamMembers) {
+    const opt = document.createElement('option');
+    opt.value = member.name;
+    opt.textContent = member.name;
+    identitySelect.appendChild(opt);
+  }
+
+  for (const activity of CONFIG.activityOptions) {
+    const opt = document.createElement('option');
+    opt.value = activity;
+    opt.textContent = activity;
+    activitySelect.appendChild(opt);
+  }
+
+  updateIdentityUI();
+}
+
+identitySelect.addEventListener('change', () => {
+  currentUser = identitySelect.value;
+  localStorage.setItem(STORAGE_KEY, currentUser);
+  updateIdentityUI();
+  render(lastActivities);
+});
+
+activitySelect.addEventListener('change', () => {
+  const isOther = activitySelect.value === 'Other';
+  activityOther.style.display = isOther ? '' : 'none';
+  activityOther.required = isOther;
+  if (!isOther) activityOther.value = '';
+});
+
+let lastActivities = [];
+
+async function fetchActivities() {
+  const res = await fetch('/api/activities');
+  lastActivities = await res.json();
+  render(lastActivities);
+}
+
+function statusClass(status) {
+  return 'status-' + status.toLowerCase().replace(/\s+/g, '-');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatElapsed(iso) {
+  const ms = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(ms / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} hr${hrs === 1 ? '' : 's'}`;
+  const days = Math.floor(hrs / 24);
+  return `${days} day${days === 1 ? '' : 's'}`;
+}
+
+function initials(name) {
+  return name.slice(0, 2).toUpperCase();
+}
+
+function avatarColor(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+function render(activities) {
+  listEl.innerHTML = '';
+
+  if (activities.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">No activities logged today yet. Add one above.</div>';
+    return;
+  }
+
+  const byPerson = new Map();
+  for (const a of activities) {
+    const key = a.person_name + '||' + (a.person_role || '');
+    if (!byPerson.has(key)) byPerson.set(key, []);
+    byPerson.get(key).push(a);
+  }
+
+  for (const [key, items] of byPerson) {
+    const [name, role] = key.split('||');
+    listEl.appendChild(renderPersonCard(name, role, items));
+  }
+}
+
+function renderPersonCard(name, role, items) {
+  const card = document.createElement('div');
+  card.className = 'person-card';
+
+  const header = document.createElement('div');
+  header.className = 'person-header';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.style.background = avatarColor(name);
+  avatar.textContent = initials(name);
+  header.appendChild(avatar);
+
+  const meta = document.createElement('div');
+  meta.innerHTML = `<div class="person-name">${escapeHtml(name)}</div>${role ? `<span class="person-role">${escapeHtml(role)}</span>` : ''}`;
+  header.appendChild(meta);
+
+  card.appendChild(header);
+
+  const entries = document.createElement('div');
+  entries.className = 'entries';
+  for (const activity of items) {
+    entries.appendChild(renderActivityEntry(activity));
+  }
+  card.appendChild(entries);
+
+  return card;
+}
+
+function renderActivityEntry(activity) {
+  const entry = document.createElement('div');
+  entry.className = 'entry-card';
+  const isOwner = activity.person_name === currentUser;
+
+  const icon = document.createElement('div');
+  icon.className = 'entry-icon';
+  icon.textContent = ACTIVITY_ICONS[activity.activity_name] || '📌';
+  entry.appendChild(icon);
+
+  const body = document.createElement('div');
+  body.className = 'entry-body';
+  const name = document.createElement('div');
+  name.className = 'entry-name';
+  name.textContent = activity.activity_name;
+  body.appendChild(name);
+  entry.appendChild(body);
+
+  const controls = document.createElement('div');
+  controls.className = 'entry-controls';
+
+  const statusSelect = document.createElement('select');
+  statusSelect.className = 'status-select ' + statusClass(activity.status);
+  statusSelect.disabled = !isOwner;
+  if (!isOwner) statusSelect.title = `Only ${activity.person_name} can update this`;
+  for (const s of CONFIG.statuses) {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    if (s === activity.status) opt.selected = true;
+    statusSelect.appendChild(opt);
+  }
+  statusSelect.addEventListener('change', () => {
+    statusSelect.className = 'status-select ' + statusClass(statusSelect.value);
+    updateActivity(activity.id, { status: statusSelect.value }, entry);
+  });
+  controls.appendChild(statusSelect);
+
+  const elapsed = document.createElement('span');
+  elapsed.className = 'status-elapsed';
+  elapsed.textContent = `for ${formatElapsed(activity.status_changed_at)}`;
+  controls.appendChild(elapsed);
+
+  entry.appendChild(controls);
+
+  const flash = document.createElement('span');
+  flash.className = 'saved-flash';
+  flash.textContent = 'Saved';
+  entry.appendChild(flash);
+  entry._flash = flash;
+
+  const errorFlash = document.createElement('span');
+  errorFlash.className = 'error-flash';
+  entry.appendChild(errorFlash);
+  entry._errorFlash = errorFlash;
+
+  return entry;
+}
+
+async function updateActivity(id, patch, card) {
+  const res = await fetch(`/api/activities/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'X-User-Name': currentUser },
+    body: JSON.stringify(patch),
+  });
+  if (res.ok) {
+    if (card && card._flash) {
+      card._flash.classList.add('show');
+      setTimeout(() => card._flash.classList.remove('show'), 1200);
+    }
+    await fetchActivities();
+  } else if (card && card._errorFlash) {
+    const body = await res.json().catch(() => ({}));
+    card._errorFlash.textContent = body.error || 'Update failed';
+    card._errorFlash.classList.add('show');
+    setTimeout(() => card._errorFlash.classList.remove('show'), 2000);
+    await fetchActivities();
+  }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const activity_name = activitySelect.value === 'Other' ? activityOther.value.trim() : activitySelect.value;
+
+  if (!activity_name) return;
+
+  await fetch('/api/activities', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-User-Name': currentUser },
+    body: JSON.stringify({ activity_name }),
+  });
+
+  activitySelect.value = '';
+  activityOther.value = '';
+  activityOther.style.display = 'none';
+  await fetchActivities();
+});
+
+(async function init() {
+  await loadConfig();
+  await fetchActivities();
+  setInterval(fetchActivities, 60000);
+})();
+</script>
+</body>
+</html>
